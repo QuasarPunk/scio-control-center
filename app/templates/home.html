@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+<p class="eyebrow">QUASARPUNK</p>
+<h1>SCIO</h1>
+<p class="subtitle">Control Center</p>
+</section>
+<script defer src="{{ url_for('static', filename='js/clock.js') }}"></script>
+<h2>Resumen local</h2>
+{% include "metrics.html" %}
+<h2>Accesos directos</h2>
+<div class="grid shortcuts"><a href="/lanzador">Lanzador →</a><a href="/archivos">Archivos →</a><a href="/sistema">Sistema →</a><a href="/asistente">Asistente y nodos →</a></div>
+{% endblock %}

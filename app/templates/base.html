@@ -1,0 +1,18 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Inicio{% endblock %} · SCIO</title>
+<link rel="icon" href="{{ url_for('static', filename='icons/quasar.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/scio.css') }}">
+</head>
+<body>
+<header class="masthead">
+<a class="brand" href="/"><img src="{{ url_for('static', filename='icons/quasar.svg') }}" alt="" width="48" height="48"><span><strong>SCIO</strong><small>Control Center</small></span></a>
+<nav aria-label="Módulos">{% for label, path in [('Inicio','/'), ('Lanzador','/lanzador'), ('Archivos','/archivos'), ('Sistema','/sistema'), ('Asistente','/asistente')] %}<a href="{{ path }}"{% if request.path == path %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer>QuasarPunk <span>GENESIS · v0.1.0 en desarrollo</span></footer>
+</body>
+</html>

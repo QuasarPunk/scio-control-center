@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "actions.html" import launch_button %}
+{% block title %}Archivos{% endblock %}
+{% block content %}
+<h1>Archivos compartidos</h1>
+{% if launch_message %}<p class="panel" role="status">{{ launch_message }}</p>{% endif %}
+{{ launch_button('samba', 'Abrir recurso en Dorsett', reason, csrf, "files") }}
+<section class="panel">
+<h2>{{ path or 'Carpeta principal' }}</h2>
+{% if path %}<a class="button" href="{{ url_for('file_page', ruta=parent) }}">Volver a la carpeta superior</a>{% endif %}
+{% if entries is none %}
+<p>El directorio compartido no está disponible.</p>
+{% elif not entries %}
+<p>Esta carpeta está vacía.</p>
+{% else %}
+<ul class="entries">
+{% for name, folder, size, modified in entries %}
+{% set relative = path ~ '/' ~ name if path else name %}
+<li>
+{% if folder %}
+<a href="{{ url_for('file_page', ruta=relative) }}">{{ name }}/</a>
+<span>Carpeta · {{ modified }}</span>
+{% else %}
+<a href="{{ url_for('download', ruta=relative) }}" download>{{ name }}</a>
+<span>{{ size | filesizeformat(binary=true) }} · {{ modified }}</span>
+{% endif %}
+</li>
+{% endfor %}
+</ul>
+{% endif %}
+</section>
+{% endblock %}

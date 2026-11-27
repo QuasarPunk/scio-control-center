@@ -1,0 +1,5 @@
+<dl class="grid metrics">
+{% for label, value in data.items() %}
+<div><dt>{{ label }}</dt><dd{% if value == 'Activo' %} class="active"{% endif %}>{% if label == 'Fecha y hora' and request.path == '/' %}<time data-clock>{{ value }}</time>{% else %}{{ value if value is not none else 'No disponible' }}{% endif %}</dd></div>
+{% endfor %}
+</dl>

@@ -1,0 +1,19 @@
+﻿{% extends "base.html" %}
+{% from "actions.html" import launch_button %}
+{% block title %}Lanzador{% endblock %}
+{% block content %}
+<h1>Lanzador</h1>
+{% if launch_message %}<p class="panel" role="status">{{ launch_message }}</p>{% endif %}
+<h2>Escritorio local de Dorsett</h2>
+<div class="grid">
+{% for key, label, reason in actions %}
+{{ launch_button(key, label, reason, csrf) }}
+{% endfor %}
+</div>
+<h2>Requieren Internet</h2>
+<div class="grid shortcuts">
+{% for label, url in links.items() %}
+<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }} ↗</a>
+{% endfor %}
+</div>
+{% endblock %}

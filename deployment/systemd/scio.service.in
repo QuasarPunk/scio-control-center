@@ -1,0 +1,13 @@
+[Unit]
+Description=Scio Control Center
+
+[Service]
+Type=simple
+WorkingDirectory=@WORKDIR@
+ExecStart="@ROOT@/.venv/bin/python" -m app.main
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
