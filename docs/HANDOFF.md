@@ -1,4 +1,27 @@
-﻿# Continuidad
+# Continuidad
+
+## v0.1.1 UI Refresh (Unreleased)
+
+El propietario confirmó que GENESIS funciona en Dorsett y reportó problemas
+de legibilidad y navegación durante el uso real en Raspberry Pi y VNC.
+La interfaz reúne los módulos en una página desplazable, con tipografía
+más grande, controles táctiles e iconografía local. Se conservan el backend,
+el modelo de seguridad y el funcionamiento offline.
+
+En Windows, unittest registró nueve pruebas aprobadas y una omitida por
+permisos de symlink. La prueba de junctions pasó. La respuesta de Waitress
+en localhost se verificó con la ruta de salud y con el panel. Chrome
+headless cargó las cuatro secciones y actualizó el reloj con el acceso
+externo bloqueado mediante un proxy local, con ventanas solicitadas de
+390 y 1280 px. La revisión visual en Dorsett queda pendiente.
+
+Siguiente paso: verificar v0.1.1 en Dorsett por HDMI y VNC, con Internet
+desconectado, comprobar el tamaño de los controles y ejercer los lanzadores
+locales, la navegación Samba y los indicadores. Conservar v0.1.1 en Unreleased
+hasta terminar esa prueba.
+
+## Historial de GENESIS antes de la prueba física
+
 
 Fase 1 en curso. Repositorio inicialmente vacío, rama main. La aplicación usará
 Waitress en 127.0.0.1:8080 y configuración JSON local.

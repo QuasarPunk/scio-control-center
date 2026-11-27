@@ -28,17 +28,36 @@ class WebTests(unittest.TestCase):
         return self.client.get(path, base_url=ORIGIN, **kwargs)
 
     def test_navigation_and_offline_assets(self):
-        for path in ("/", "/sistema", "/asistente", "/lanzador", "/archivos",
-                     "/static/css/scio.css", "/static/icons/quasar.svg", "/static/js/clock.js"):
+        for path in ("/", "/static/css/scio.css", "/static/icons/quasar.svg",
+                     "/static/icons/actions.svg", "/static/js/clock.js"):
             with self.subTest(path=path), self.get(path) as response:
                 self.assertEqual(response.status_code, 200)
                 self.assertIn("default-src 'self'", response.headers["Content-Security-Policy"])
-        with self.get("/lanzador") as response:
+        for path, section in (("/sistema", "sistema"), ("/asistente", "asistente"),
+                              ("/lanzador", "acciones")):
+            with self.subTest(path=path):
+                self.assertEqual(self.get(path).location, f"/#{section}")
+        with self.get("/") as response:
+            for section in ("sistema", "asistente", "acciones", "archivos"):
+                self.assertIn(f'id="{section}"', response.text)
             for link in ("https://github.com/", "https://web.whatsapp.com/", "https://chatgpt.com/"):
                 self.assertIn(f'href="{link}"', response.text)
+            for action in launcher.ACTIONS:
+                self.assertIn(f'action="/lanzar/{action}"', response.text)
+                self.assertIn(f'href="/static/icons/actions.svg#{action}"', response.text)
+            self.assertIn('href="/?ruta=sub#archivos"', response.text)
+
+    def test_dashboard_uses_system_snapshot(self):
+        with patch.object(system, "snapshot", wraps=system.snapshot) as snapshot:
+            response = self.get("/")
+        snapshot.assert_called_once_with(detail=True)
+        for value in (system.socket.gethostname(), system.platform.machine(),
+                      "CPU", "RAM", "Temperatura", "WayVNC"):
+            self.assertIn(value, response.text)
+
 
     def test_download_and_directory(self):
-        with self.get("/archivos?ruta=sub") as response:
+        with self.get("/?ruta=sub") as response:
             self.assertIn("note.txt", response.text)
         with self.get("/descarga?ruta=sub/note.txt") as response:
             self.assertEqual(response.data, b"Scio")
@@ -49,7 +68,8 @@ class WebTests(unittest.TestCase):
                      "C:/private.txt", "sub//note.txt", "sub", "sub/note.txt::$DATA"):
             with self.subTest(path=path):
                 self.assertEqual(self.get("/descarga", query_string={"ruta": path}).status_code, 404)
-        self.assertEqual(self.get("/archivos?ruta=..").status_code, 404)
+        for route in ("/", "/archivos"):
+            self.assertEqual(self.get(route, query_string={"ruta": ".."}).status_code, 404)
 
     def test_symlink_escape(self):
         try:
@@ -77,7 +97,7 @@ class WebTests(unittest.TestCase):
     def test_host_origin_csrf_and_allowlist(self):
         self.assertEqual(self.client.get("/").status_code, 400)
         self.assertEqual(self.get("/", headers={"Origin": "https://example.org"}).status_code, 403)
-        token = re.search(r'name="csrf" value="([a-f0-9]+)"', self.get("/lanzador").text)[1]
+        token = re.search(r'name="csrf" value="([a-f0-9]+)"', self.get("/").text)[1]
 
         def post(action, origin, **form):
             headers = {"Origin": origin} if origin else {}
@@ -92,8 +112,14 @@ class WebTests(unittest.TestCase):
             self.assertEqual(post("samba", ORIGIN, csrf=token, path="/").status_code, 400)
             launch.assert_not_called()
             launch.return_value = None
-            self.assertEqual(post("terminal", ORIGIN, csrf=token).status_code, 303)
+            response = post("terminal", ORIGIN, csrf=token)
+            self.assertEqual(response.status_code, 303)
+            self.assertEqual(response.location, "/#acciones")
+            self.assertIn('role="status"', self.get("/").text)
             launch.assert_called_once_with("terminal", self.shared)
+            response = post("samba", ORIGIN, csrf=token, return_to="files")
+            self.assertEqual(response.location, "/#archivos")
+            self.assertIn('role="status"', self.get("/").text)
 
 
 class LinuxTests(unittest.TestCase):

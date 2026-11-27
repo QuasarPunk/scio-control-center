@@ -4,6 +4,8 @@ Waitress escucha en 127.0.0.1:8080 con los permisos del usuario gráfico.
 Flask renderiza HTML en español con CSS y SVG locales. La navegación, las
 descargas y los formularios funcionan sin JavaScript ni recursos de terceros.
 Un script local actualiza el reloj del dashboard con la hora del navegador.
+Las secciones se enlazan mediante fragmentos. La consulta `ruta` permite navegar
+por el directorio compartido y vuelve a mostrar el panel en la sección Archivos.
 
 - `app/main.py` carga JSON, fija el origen local, valida Host y Origin y
   verifica un token de sesión en los POST. La clave de sesión se renueva al
@@ -19,7 +21,8 @@ Un script local actualiza el reloj del dashboard con la hora del navegador.
 - `app/services/system.py` consulta /proc, /sys, systemd y NetworkManager
   en solo lectura. WayVNC también puede detectarse por su proceso. Los
   indicadores describen unidades o procesos, no validan conectividad de clientes.
-  CPU requiere dos lecturas sucesivas entre Inicio y Sistema.
+  CPU requiere dos lecturas sucesivas del panel. «Actualizar indicadores»
+  vuelve a tomar la muestra.
 
 Para conectividad, se intenta `dorsett-network status` como usuario normal. Si
 no se obtiene un modo reconocible, un perfil Wi-Fi activo con modo AP y SSID

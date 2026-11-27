@@ -1,10 +1,18 @@
-﻿# Scio Control Center
+# Scio Control Center
 
 SCIO es la interfaz local del ecosistema QuasarPunk. Dorsett, una CyberDeck
-basada en Raspberry Pi 5, es su primera plataforma física. GENESIS reúne un
-dashboard, lanzadores de escritorio, archivos compartidos y diagnóstico de solo
-lectura. La pantalla de asistente identifica a Dorsett como nodo local e indica
-que la IA aún no está integrada.
+basada en Raspberry Pi 5, es su primera plataforma física.
+
+**v0.1.1 UI Refresh (Unreleased)** reúne los módulos de GENESIS en una sola
+página desplazable. La cabecera muestra los datos básicos del equipo. Debajo
+están las acciones rápidas con iconos locales, el diagnóstico de solo lectura,
+el explorador de Samba y la sección de asistente y nodos. Esta última identifica
+a Dorsett como nodo local e indica que la IA aún no está integrada.
+
+La experiencia con Raspberry Pi y VNC motivó el aumento de tamaño del texto,
+los controles y el espaciado. El cambio se concentra en la interfaz y conserva
+los servicios del backend y el modelo de seguridad.
+
 
 La aplicación funciona offline. GitHub, WhatsApp Web y ChatGPT son enlaces
 externos que requieren Internet. Scio escucha en **http://127.0.0.1:8080**.

@@ -1,7 +1,17 @@
-﻿{% extends "base.html" %}
-{% block title %}Sistema{% endblock %}
-{% block content %}
-<h1>Sistema y conectividad</h1>
-{% include "metrics.html" %}
-<p><a class="button" href="/sistema">Actualizar indicadores</a></p>
-{% endblock %}
+<section class="dashboard-section" id="sistema" aria-labelledby="titulo-sistema">
+  <div class="section-heading">
+    <h2 id="titulo-sistema">Estado del sistema</h2>
+    <a class="button" href="{{ url_for('home', ruta=path or none, _anchor='sistema') }}">Actualizar indicadores</a>
+  </div>
+  {% with labels = ["CPU", "RAM", "Disco del usuario", "Temperatura"] %}
+    {% include "metrics.html" %}
+  {% endwith %}
+  <h3>Servicios</h3>
+  {% with labels = services %}
+    {% include "metrics.html" %}
+  {% endwith %}
+  <h3>Equipo</h3>
+  {% with labels = ["Sistema operativo", "Modelo", "Arquitectura", "Tiempo de actividad"] %}
+    {% include "metrics.html" %}
+  {% endwith %}
+</section>

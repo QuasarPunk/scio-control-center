@@ -1,18 +1,25 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Inicio{% endblock %} · SCIO</title>
+<title>SCIO · Control Center</title>
 <link rel="icon" href="{{ url_for('static', filename='icons/quasar.svg') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/scio.css') }}">
+<script defer src="{{ url_for('static', filename='js/clock.js') }}"></script>
 </head>
 <body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="masthead">
-<a class="brand" href="/"><img src="{{ url_for('static', filename='icons/quasar.svg') }}" alt="" width="48" height="48"><span><strong>SCIO</strong><small>Control Center</small></span></a>
-<nav aria-label="Módulos">{% for label, path in [('Inicio','/'), ('Lanzador','/lanzador'), ('Archivos','/archivos'), ('Sistema','/sistema'), ('Asistente','/asistente')] %}<a href="{{ path }}"{% if request.path == path %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+  <a class="brand" href="#contenido">SCIO</a>
+  <nav aria-label="Secciones">
+    <a href="#acciones">Acciones</a>
+    <a href="#sistema">Sistema</a>
+    <a href="#archivos">Archivos</a>
+    <a href="#asistente">Asistente y nodos</a>
+  </nav>
 </header>
-<main>{% block content %}{% endblock %}</main>
-<footer>QuasarPunk <span>GENESIS · v0.1.0 en desarrollo</span></footer>
+<main id="contenido">{% block content %}{% endblock %}</main>
+<footer>QuasarPunk <span>GENESIS · v0.1.1 UI Refresh</span></footer>
 </body>
 </html>

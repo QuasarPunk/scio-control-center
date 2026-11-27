@@ -1,13 +1,17 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="hero">
-<p class="eyebrow">QUASARPUNK</p>
-<h1>SCIO</h1>
-<p class="subtitle">Control Center</p>
+<section class="hero" aria-labelledby="scio">
+  <div class="hero-brand">
+    <img src="{{ url_for('static', filename='icons/quasar.svg') }}" alt="" width="104" height="104">
+    <div><h1 id="scio">SCIO</h1><p>Control Center</p></div>
+  </div>
+  <p class="status status-live">Panel local activo</p>
+  {% with labels = ["Hostname", "IPv4", "Conectividad", "Fecha y hora"] %}
+    {% include "metrics.html" %}
+  {% endwith %}
 </section>
-<script defer src="{{ url_for('static', filename='js/clock.js') }}"></script>
-<h2>Resumen local</h2>
-{% include "metrics.html" %}
-<h2>Accesos directos</h2>
-<div class="grid shortcuts"><a href="/lanzador">Lanzador →</a><a href="/archivos">Archivos →</a><a href="/sistema">Sistema →</a><a href="/asistente">Asistente y nodos →</a></div>
+{% include "launcher.html" %}
+{% include "system.html" %}
+{% include "files.html" %}
+{% include "assistant.html" %}
 {% endblock %}

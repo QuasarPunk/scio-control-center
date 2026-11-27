@@ -50,11 +50,25 @@ def create_app(config_path=None):
     def context():
         if "csrf" not in session:
             session["csrf"] = secrets.token_hex(32)
-        return {"csrf": session["csrf"], "launch_message": session.pop("launch_message", None)}
+        return {"csrf": session["csrf"], "launch_message": session.pop("launch_message", None),
+                "launch_section": session.pop("launch_section", None)}
 
+    @app.get("/archivos")
     @app.get("/")
     def home():
-        return render_template("home.html", data=system.snapshot())
+        path = request.args.get("ruta", "")
+        shared = app.config["SHARED_DIRECTORY"]
+        try:
+            entries = files.listing(shared, path)
+        except (ValueError, OSError):
+            if path:
+                abort(404)
+            entries = None
+        availability = {key: launcher.unavailable(key, shared) for key in launcher.ACTIONS}
+        return render_template("home.html", data=system.snapshot(detail=True),
+                               entries=entries, path=path, parent=path.rpartition("/")[0],
+                               actions=launcher.ACTIONS, availability=availability, links=launcher.LINKS,
+                               services=system.UNITS)
 
     @app.get("/salud")
     def health():
@@ -62,18 +76,15 @@ def create_app(config_path=None):
 
     @app.get("/sistema")
     def system_page():
-        return render_template("system.html", data=system.snapshot(detail=True))
+        return redirect(url_for("home", _anchor="sistema"))
 
     @app.get("/asistente")
     def assistant_page():
-        return render_template("assistant.html")
+        return redirect(url_for("home", _anchor="asistente"))
 
     @app.get("/lanzador")
     def launcher_page():
-        shared = app.config["SHARED_DIRECTORY"]
-        actions = [(key, label, launcher.unavailable(key, shared))
-                   for key, (label, _) in launcher.ACTIONS.items()]
-        return render_template("launcher.html", actions=actions, links=launcher.LINKS)
+        return redirect(url_for("home", _anchor="acciones"))
 
     @app.post("/lanzar/<action>")
     def launch(action):
@@ -84,20 +95,9 @@ def create_app(config_path=None):
         session["launch_message"] = (
             launcher.launch(action, app.config["SHARED_DIRECTORY"]) or "Se solicitó la apertura en Dorsett."
         )
-        return redirect(url_for("file_page" if action == "samba" and request.form.get("return_to") == "files" else "launcher_page"), code=303)
-
-    @app.get("/archivos")
-    def file_page():
-        path = request.args.get("ruta", "")
-        shared = app.config["SHARED_DIRECTORY"]
-        try:
-            entries = files.listing(shared, path)
-        except (ValueError, OSError):
-            if path:
-                abort(404)
-            entries = None
-        return render_template("files.html", entries=entries, path=path,
-                               parent=path.rpartition("/")[0], reason=launcher.unavailable("samba", shared))
+        section = "archivos" if action == "samba" and request.form.get("return_to") == "files" else "acciones"
+        session["launch_section"] = section
+        return redirect(url_for("home", _anchor=section), code=303)
 
     @app.get("/descarga")
     def download():

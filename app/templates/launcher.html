@@ -1,19 +1,18 @@
-﻿{% extends "base.html" %}
-{% from "actions.html" import launch_button %}
-{% block title %}Lanzador{% endblock %}
-{% block content %}
-<h1>Lanzador</h1>
-{% if launch_message %}<p class="panel" role="status">{{ launch_message }}</p>{% endif %}
-<h2>Escritorio local de Dorsett</h2>
-<div class="grid">
-{% for key, label, reason in actions %}
-{{ launch_button(key, label, reason, csrf) }}
-{% endfor %}
-</div>
-<h2>Requieren Internet</h2>
-<div class="grid shortcuts">
-{% for label, url in links.items() %}
-<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }} ↗</a>
-{% endfor %}
-</div>
-{% endblock %}
+{% from "actions.html" import icon, launch_button %}
+<section class="dashboard-section" id="acciones" aria-labelledby="titulo-acciones">
+  <h2 id="titulo-acciones">Acciones rápidas</h2>
+  {% if launch_message and launch_section == 'acciones' %}
+  <p class="notice" role="status">{{ launch_message }}</p>
+  {% endif %}
+  <div class="grid launcher-grid">
+    {% for label, url in links.items() %}
+    <a class="launch-card online" href="{{ url }}" target="_blank" rel="noopener noreferrer">
+      {{ icon(label|lower) }}
+      <span><strong>{{ label }}</strong><small>Requiere Internet · Nueva pestaña</small></span>
+    </a>
+    {% endfor %}
+    {% for key, (label, _) in actions.items() %}
+    {{ launch_button(key, label, availability[key], csrf) }}
+    {% endfor %}
+  </div>
+</section>
