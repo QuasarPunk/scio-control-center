@@ -3,10 +3,7 @@
   {% set value = data[label] %}
   <div>
     <dt>{{ label }}</dt>
-    <dd{% if value == 'Activo' %} class="status status-live"{% endif %}>
-      {% if label == 'Fecha y hora' %}<time data-clock>{{ value }}</time>
-      {% else %}{{ value if value is not none else 'No disponible' }}{% endif %}
-    </dd>
+    <dd{% if value == 'Activo' %} class="status-live"{% endif %}>{{ value if value is not none else 'No disponible' }}</dd>
   </div>
 {% endfor %}
 </dl>

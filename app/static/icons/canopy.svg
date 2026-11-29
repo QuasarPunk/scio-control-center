@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 830" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="leaf" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#3e795d"/><stop offset=".57" stop-color="#23634f"/><stop offset="1" stop-color="#0b3541"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="4"/></filter>
+    <g id="sprig" fill="url(#leaf)" stroke="#5f9673" stroke-width="2">
+      <path fill="none" d="M2 365Q92 218 185 5"/>
+      <path d="M41 299Q-36 274-51 169Q46 188 41 299ZM65 266Q142 171 239 188Q181 272 65 266ZM97 209Q22 173 27 67Q112 112 97 209ZM119 166Q186 78 271 104Q229 170 119 166ZM146 113Q95 69 111-20Q170 32 146 113ZM161 83Q163 9 224-26Q218 50 161 83Z"/>
+    </g>
+  </defs>
+  <g opacity=".44" filter="url(#soft)">
+    <use href="#sprig" transform="translate(1430 -90) rotate(77) scale(1.55)"/>
+    <use href="#sprig" transform="translate(1230 470) rotate(196) scale(1.16)"/>
+    <use href="#sprig" transform="translate(492 -15) rotate(-40) scale(1.2)"/>
+    <use href="#sprig" transform="translate(20 785) rotate(36) scale(1.6)"/>
+  </g>
+  <g fill="none" stroke="#75c3ac" opacity=".16">
+    <path d="M1440 307h-116l-45 45h-173l-38 38H966m474-67h-108l-45 45h-144"/>
+    <path d="M0 628h112l53-53h128l38-38h80m-411 107h120l53-53h120"/>
+    <circle cx="963" cy="390" r="4"/><circle cx="414" cy="537" r="4"/><circle cx="1140" cy="368" r="4"/>
+  </g>
+</svg>

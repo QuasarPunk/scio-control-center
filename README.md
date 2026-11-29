@@ -3,16 +3,16 @@
 SCIO es la interfaz local del ecosistema QuasarPunk. Dorsett, una CyberDeck
 basada en Raspberry Pi 5, es su primera plataforma física.
 
-**v0.1.1 UI Refresh (Unreleased)** reúne los módulos de GENESIS en una sola
-página desplazable. La cabecera muestra los datos básicos del equipo. Debajo
-están las acciones rápidas con iconos locales, el diagnóstico de solo lectura,
-el explorador de Samba y la sección de asistente y nodos. Esta última identifica
-a Dorsett como nodo local e indica que la IA aún no está integrada.
+**v0.1.3 — Visual Alignment Redesign (Unreleased)** acerca el tablero a la
+maqueta del propietario. La cabecera QuasarPunk y el reloj ocupan extremos
+opuestos, cuatro widgets se apilan a la izquierda y ocho accesos con iconos
+grandes se alinean en la zona inferior. El fondo botánico y los paneles
+translúcidos se sirven localmente.
 
-La experiencia con Raspberry Pi y VNC motivó el aumento de tamaño del texto,
-los controles y el espaciado. El cambio se concentra en la interfaz y conserva
-los servicios del backend y el modelo de seguridad.
-
+Los indicadores muestran lecturas reales y señalan cuándo falta un dato.
+Samba, el diagnóstico de solo lectura y el espacio del futuro asistente
+comparten la misma página. La arquitectura Flask y Waitress y el modelo
+de seguridad se conservan.
 
 La aplicación funciona offline. GitHub, WhatsApp Web y ChatGPT son enlaces
 externos que requieren Internet. Scio escucha en **http://127.0.0.1:8080**.

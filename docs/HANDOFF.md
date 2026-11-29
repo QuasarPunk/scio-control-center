@@ -1,5 +1,49 @@
 # Continuidad
 
+## v0.1.3 — Visual Alignment Redesign (Unreleased)
+
+Se comparó el tablero con la maqueta local del propietario. La composición
+recupera la cabecera izquierda, el reloj independiente a la derecha, cuatro
+widgets verticales y los accesos alineados en la zona inferior. Los ocho
+accesos ocupan dos filas. La temperatura del equipo acompaña al reloj y los
+widgets representan la conectividad, el nodo, RAM, CPU y almacenamiento.
+Flask, Waitress y el modelo de seguridad se conservan.
+
+En Windows, unittest registró nueve pruebas aprobadas y una omitida por
+permisos de symlinks. Pasaron las comprobaciones de junctions, descargas,
+rutas confinadas, Host, Origin, CSRF y lanzadores cerrados. Se verificó con
+una muestra controlada que los medidores usan los valores de CPU y RAM y
+que el tablero muestra el modo y la temperatura recibidos. En una instancia
+aislada de Waitress, salud, el tablero y las rutas de los módulos respondieron
+HTTP 200. Chrome headless verificó carga offline y reloj con ventanas
+solicitadas de 1366×768 y 390×844. Se revisó visualmente una captura de
+1366×768 frente a la maqueta.
+
+Siguiente paso. Validar el contraste y la legibilidad por VNC y HDMI en
+Dorsett y ejercer los lanzadores locales, Samba y las lecturas de Linux con
+Internet desconectado.
+
+## v0.1.2 — Dashboard Redesign (Unreleased)
+
+El uso en Raspberry Pi y VNC motivó un tablero oscuro con tipografía más
+grande, un reloj destacado, indicadores, ocho acciones visuales y los módulos
+de Samba, Sistema y Asistente en una sola página. El backend, el modelo de
+seguridad y los recursos offline se conservan.
+
+En Windows, unittest ejecutó diez pruebas. Pasaron nueve, incluidas la
+restricción de rutas y junctions, la validación de Host/Origin/CSRF, la lista
+cerrada de lanzadores y la navegación y descarga de Samba. Se omitió la prueba
+de symlinks por permisos de Windows. Una instancia aislada de Waitress en
+loopback respondió HTTP 200 en salud, el tablero y las rutas anteriores. El
+puerto 8080 estaba ocupado por una instancia con la interfaz anterior.
+Chrome headless verificó la carga de las secciones y la actualización local
+del reloj con ventanas solicitadas de 1366×768 y 390×844, con las
+conexiones externas bloqueadas mediante un proxy local.
+
+Siguiente paso. Verificar v0.1.2 en Dorsett por VNC y HDMI, con Internet
+desconectado. Probar la legibilidad a 1366×768 y en pantalla pequeña, los
+lanzadores en la sesión gráfica y el recurso Samba real.
+
 ## v0.1.1 UI Refresh (Unreleased)
 
 El propietario confirmó que GENESIS funciona en Dorsett y reportó problemas

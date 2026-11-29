@@ -1,12 +1,6 @@
 <section class="dashboard-section" id="sistema" aria-labelledby="titulo-sistema">
-  <div class="section-heading">
-    <h2 id="titulo-sistema">Estado del sistema</h2>
-    <a class="button" href="{{ url_for('home', ruta=path or none, _anchor='sistema') }}">Actualizar indicadores</a>
-  </div>
-  {% with labels = ["CPU", "RAM", "Disco del usuario", "Temperatura"] %}
-    {% include "metrics.html" %}
-  {% endwith %}
-  <h3>Servicios</h3>
+  <h2 id="titulo-sistema">Sistema</h2>
+  <h3 id="servicios">Servicios</h3>
   {% with labels = services %}
     {% include "metrics.html" %}
   {% endwith %}

@@ -1,17 +1,80 @@
 {% extends "base.html" %}
+{% from "actions.html" import icon %}
+{% macro reading(label) %}{{ data[label] if data[label] is not none else 'No disponible' }}{% endmacro %}
 {% block content %}
-<section class="hero" aria-labelledby="scio">
+<header class="hero" aria-labelledby="scio">
   <div class="hero-brand">
-    <img src="{{ url_for('static', filename='icons/quasar.svg') }}" alt="" width="104" height="104">
-    <div><h1 id="scio">SCIO</h1><p>Control Center</p></div>
+    <img src="{{ url_for('static', filename='icons/quasar.svg') }}" alt="" width="88" height="88">
+    <div>
+      <p class="wordmark">QuasarPunk</p>
+      <h1 id="scio">SCIO <span>Panel de control local</span></h1>
+    </div>
   </div>
-  <p class="status status-live">Panel local activo</p>
-  {% with labels = ["Hostname", "IPv4", "Conectividad", "Fecha y hora"] %}
-    {% include "metrics.html" %}
-  {% endwith %}
-</section>
-{% include "launcher.html" %}
-{% include "system.html" %}
-{% include "files.html" %}
+  {% set stamp = data["Fecha y hora"].split(" ", 2) %}
+  <div class="clock glass">
+    <div class="clock-reading">
+      <span data-clock>{{ stamp[1][:5] }}</span>
+      <span data-date>{{ stamp[0] }}</span>
+    </div>
+    <div class="clock-indicator">
+      {{ icon('temperature') }}
+      <strong>{{ reading('Temperatura') }}</strong>
+      <span>Temperatura del equipo</span>
+    </div>
+  </div>
+</header>
+<div class="console">
+  <section class="telemetry" aria-label="Estado general">
+    <article class="widget glass" id="titulo-estado">
+      <h2>{{ icon('network') }} Conectividad</h2>
+      <strong class="widget-primary">{{ reading('Conectividad') }}</strong>
+      <dl class="readouts"><div><dt>IPv4</dt><dd>{{ reading('IPv4') }}</dd></div></dl>
+    </article>
+    <article class="widget glass">
+      <h2>{{ icon('samba') }} Estado del nodo</h2>
+      <strong class="widget-primary">{{ reading('Hostname') }}</strong>
+      {% set status = namespace(active=0, known=0) %}
+      {% for service in services %}
+        {% if data[service] is not none %}{% set status.known = status.known + 1 %}{% endif %}
+        {% if data[service] == 'Activo' %}{% set status.active = status.active + 1 %}{% endif %}
+      {% endfor %}
+      <a class="widget-link" href="#servicios">{{ '%d activos de %d consultados' | format(status.active, status.known) if status.known else 'Servicios: No disponible' }}</a>
+    </article>
+    <article class="widget glass">
+      <h2>{{ icon('cpu') }} Memoria / CPU</h2>
+      <dl class="readouts">
+        <div>
+          <dt id="ram-label">RAM</dt>
+          <dd>{{ reading('RAM') }}</dd>
+          {% if data['RAM'] %}
+            {% set ram = data['RAM'].split() %}
+            {% if ram[2] | float > 0 %}
+            <dd class="gauge"><meter aria-labelledby="ram-label" value="{{ ram[0] | float }}" max="{{ ram[2] | float }}"></meter></dd>
+            {% endif %}
+          {% endif %}
+        </div>
+        <div>
+          <dt id="cpu-label">CPU</dt>
+          <dd>{{ reading('CPU') }}</dd>
+          {% if data['CPU'] %}
+          <dd class="gauge"><meter class="cpu-meter" aria-labelledby="cpu-label" value="{{ data['CPU'].split()[0] | float }}" max="100"></meter></dd>
+          {% endif %}
+        </div>
+      </dl>
+    </article>
+    <article class="widget glass">
+      <h2>{{ icon('disk') }} Almacenamiento</h2>
+      <dl class="readouts">
+        <div><dt>Disco</dt><dd>{{ reading('Disco del usuario') }}</dd></div>
+        <div><dt>Actividad</dt><dd>{{ reading('Tiempo de actividad') }}</dd></div>
+      </dl>
+    </article>
+  </section>
+  {% include "launcher.html" %}
+</div>
+<div class="dashboard-details">
+  {% include "files.html" %}
+  {% include "system.html" %}
+</div>
 {% include "assistant.html" %}
 {% endblock %}
