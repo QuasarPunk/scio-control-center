@@ -8,3 +8,8 @@ config/*
 *.pem
 *.key
 instance/
+
+/build/
+/dist/
+/Scio.spec
+/.venv-desktop/

@@ -1,5 +1,50 @@
 # Continuidad
 
+## v0.1.4 — Desktop Launcher (Unreleased)
+
+Recuperación en main. La sesión interrumpida dejó desktop.py con Waitress
+en un hilo y pywebview, dos pruebas, requirements-desktop.txt, exclusiones
+de Git y una primera compilación local sin validación gráfica completa.
+Se conservan esos avances. El prototipo rechazaba todo puerto ocupado y
+abría la ventana sin comprobar la salud. Siguiente paso, validar el servicio,
+separar la propiedad del servidor de la ventana y probar el ejecutable.
+
+Primera verificación en Windows x86-64. Se abrió la compilación desde
+la carpeta temporal y se revisó una captura de la ventana con WebView2.
+El tablero, la salud, CSS, JavaScript y el icono devolvieron HTTP 200.
+Tras el cierre desaparecieron ambos procesos de Scio y los seis de WebView2
+observados. Se amplió unittest con pruebas de reutilización, bloqueo y
+fallos de arranque. Falta repetir la prueba gráfica con el binario final.
+
+### Verificación final en Windows 11 x86-64
+
+- Python 3.13 del entorno virtual, pywebview 6.2.1 y PyInstaller 6.22.3.
+  `.\build-windows.ps1` produjo `dist\Scio.exe` en modo onefile, subsistema
+  gráfico x64. El archivo incluye los templates, CSS, JS, SVG, el ICO
+  generado desde quasar.svg y solo scio.example.json como configuración.
+- `.venv/Scripts/python.exe -m unittest discover -s tests -v` ejecutó
+  17 pruebas. Pasaron 16 y se omitió la de enlaces simbólicos por permisos.
+  Pasaron las de junctions, protecciones HTTP, rutas, lanzadores, bloqueo
+  de duplicados, errores de salud y ventana, puerto ajeno y reutilización.
+- `.\tests\desktop-windows.ps1` pasó con puerto libre y con
+  `-ExistingServer` frente a un Waitress independiente de la ventana.
+  La apertura fue automática desde otro directorio. La segunda apertura
+  mostró un aviso. Salud, tablero y cinco recursos respondieron HTTP 200.
+  En cada caso se cerraron los ocho procesos observados de Scio y WebView2.
+  El puerto propio se liberó y el servidor externo conservó su PID y salud.
+- La automatización de la interfaz de Windows verificó maximizar, minimizar,
+  restaurar y cambiar el tamaño a 960 × 660. La apertura se hizo con
+  Start-Process. Queda sin comprobar el doble clic físico del propietario.
+- No se cambió el frontend, el servicio, labwc ni la configuración de Dorsett.
+  Los scripts y requisitos nativos figuran en [README](../README.md).
+
+**Pendiente en Linux.** Pasó `bash -n build-linux.sh`. En este entorno de
+Windows no se compilaron binarios Linux. El siguiente paso es ejecutar
+`bash build-linux.sh` por separado en x86-64 y ARM64 con GTK 3 y WebKitGTK
+4.1. En Dorsett, probar primero con el servicio activo desde HDMI y VNC,
+confirmar que sigue operativo después del cierre y verificar los programas
+externos y descargas sin Internet. Mantener Unreleased hasta validarlo.
+
 ## v0.1.3 — Visual Alignment Redesign (Unreleased)
 
 Se comparó el tablero con la maqueta local del propietario. La composición

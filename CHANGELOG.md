@@ -1,5 +1,15 @@
 # Cambios
 
+## v0.1.4 — Desktop Launcher (Unreleased)
+
+- Se completó el prototipo recuperado de pywebview y Waitress con ventana
+  única por usuario, icono QuasarPunk, tamaño persistente y avisos de inicio.
+- Comprobación de salud antes de abrir el tablero. El cierre libera el
+  servidor propio y respeta instancias externas, incluido systemd.
+- Compilación nativa con PyInstaller para Windows y scripts para Linux
+  x86-64 y ARM64. Ejecutable verificado en Windows 11. Linux y Dorsett
+  pendientes. Véanse las [instrucciones de escritorio](README.md#abrir-scio-como-aplicación).
+
 ## v0.1.3 — Visual Alignment Redesign (Unreleased)
 
 - Composición alineada con la maqueta del propietario, con reloj arriba a la
