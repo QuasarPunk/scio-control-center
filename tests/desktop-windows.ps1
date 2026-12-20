@@ -46,6 +46,10 @@ try {
         $code = curl.exe --noproxy "*" -s --max-time 10 -o NUL -w "%{http_code}" "http://127.0.0.1:8080$path"
         if ($code -ne "200") { throw "$path HTTP $code" }
     }
+    $page = (curl.exe --noproxy "*" -fsS --max-time 10 http://127.0.0.1:8080/) -join "`n"
+    foreach ($marker in "v0.2.0", "Windows", "PowerShell", "Procesador", "GiB", "/lanzar/files") {
+        if (!$page.Contains($marker)) { throw "Falta $marker en el panel." }
+    }
     $tree = Get-CimInstance Win32_Process
     $ids = @($process.Id, $window.Id)
     do {

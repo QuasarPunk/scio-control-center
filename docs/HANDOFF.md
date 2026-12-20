@@ -1,5 +1,33 @@
 # Continuidad
 
+## v0.2.0 HERMES — Universal Control Center (Unreleased)
+
+Inicio en main limpia sobre Windows 11 sin elevación. psutil instalado en .venv.
+Suite previa tras integrar el panel, 16 aprobadas y un symlink omitido por permisos.
+Detectadas dos unidades y adaptadores Wi-Fi y Ethernet. Se ajustó la consulta
+del navegador para usar AssocQueryStringW. Linux y ARM64 sin equipo físico.
+
+### Verificación final en Windows 11 x86-64
+
+- Python de .venv, unittest discover -s tests, 28 aprobadas, 0 fallos y 1
+  omitida por falta de permiso para crear symlinks. Junction, traversal,
+  Host, Origin, CSRF y selección de raíces aprobados. Linux, Raspberry Pi
+  ARM64 y modos de Dorsett se cubrieron mediante simulaciones.
+- pip check, bash -n install.sh y git diff --check correctos.
+  build-windows.ps1 y desktop.spec generaron dist/Scio.exe. La prueba
+  desktop-windows.ps1 comprobó WebView2, indicadores, recursos, bloqueo de
+  duplicados y cierre de ocho procesos tanto con servidor propio como previo.
+  El servidor independiente sobrevivió al cierre de la ventana. Al terminar
+  el ensayo no quedaban procesos Scio ni escucha en 8080.
+- Se detectaron los cinco lanzadores locales. La revisión automática bloqueó
+  la comprobación interactiva de Explorer con una carpeta temporal sin
+  especificar la causa. Se verificaron el POST y los argumentos con mocks.
+  Faltan la apertura física de aplicaciones y los recursos SMB reales.
+  Sin evidencia de temperatura en este equipo.
+- Siguiente paso pendiente de validación manual en Windows, probar los accesos
+  y una carpeta SMB autorizada. Compilar y probar en Linux y Dorsett ARM64
+  con systemd, labwc y redes HOME, MOBILE y NOMAD antes de publicar.
+
 ## v0.1.4 — Desktop Launcher (Unreleased)
 
 Recuperación en main. La sesión interrumpida dejó desktop.py con Waitress

@@ -1,8 +1,8 @@
-{% from "actions.html" import icon, launch_button %}
+{% from "actions.html" import icon, launch_button with context %}
 <section id="acciones" aria-labelledby="titulo-acciones">
   <div class="section-heading">
     <h2 id="titulo-acciones">Accesos rápidos</h2>
-    <a class="button" href="{{ url_for('home', ruta=path or none, _anchor='titulo-estado') }}">Actualizar indicadores</a>
+    <a class="button" href="{{ url_for('home', ubicacion=location_id, ruta=path or none, _anchor='titulo-estado') }}">Actualizar indicadores</a>
   </div>
   {% if launch_message and launch_section == 'acciones' %}
   <p class="notice" role="status">{{ launch_message }}</p>
@@ -15,7 +15,7 @@
       <span><strong>{{ key }}</strong><small>Requiere Internet</small></span>
     </a>
     {% else %}
-    {{ launch_button(key, actions[key][0], availability[key], csrf) }}
+    {{ launch_button(key, actions[key][0], network_reason if key == "samba" else availability[key], csrf) }}
     {% endif %}
     {% endfor %}
   </div>

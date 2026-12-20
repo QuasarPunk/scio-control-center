@@ -1,11 +1,23 @@
 <section class="dashboard-section" id="sistema" aria-labelledby="titulo-sistema">
   <h2 id="titulo-sistema">Sistema</h2>
+  {% if services %}
   <h3 id="servicios">Servicios</h3>
   {% with labels = services %}
     {% include "metrics.html" %}
   {% endwith %}
-  <h3>Equipo</h3>
-  {% with labels = ["Sistema operativo", "Modelo", "Arquitectura", "Tiempo de actividad"] %}
+  {% endif %}
+  <h3{% if not services %} id="servicios"{% endif %}>Equipo</h3>
+  {% with labels = ["Sistema operativo", "Hostname", "Modelo", "Arquitectura", "Procesador", "Núcleos físicos", "Procesadores lógicos", "RAM disponible", "Tiempo de actividad", "Internet IPv4", "Compartidos locales", "Unidades remotas"] %}
     {% include "metrics.html" %}
   {% endwith %}
+  {% for title in ("Interfaces", "Unidades") %}
+    {% if panel.get(title, true) %}
+    <h3>{{ title }}</h3>
+    <dl class="grid metrics">
+      {% for label, value in data[title].items() %}
+      <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+      {% else %}<div><dt>{{ title }}</dt><dd>No disponible</dd></div>{% endfor %}
+    </dl>
+    {% endif %}
+  {% endfor %}
 </section>

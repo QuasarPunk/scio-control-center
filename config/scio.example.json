@@ -1,3 +1,7 @@
 {
-  "shared_directory": "/home/ali/compartido"
+  "alias": "",
+  "directories": {},
+  "shares": {},
+  "preferred_apps": {},
+  "panel": {"Interfaces": true, "Unidades": true}
 }

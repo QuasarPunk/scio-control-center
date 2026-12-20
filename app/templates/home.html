@@ -32,13 +32,13 @@
     </article>
     <article class="widget glass">
       <h2>{{ icon('samba') }} Estado del nodo</h2>
-      <strong class="widget-primary">{{ reading('Hostname') }}</strong>
+      <strong class="widget-primary">{{ alias or reading('Hostname') }}</strong>
       {% set status = namespace(active=0, known=0) %}
       {% for service in services %}
         {% if data[service] is not none %}{% set status.known = status.known + 1 %}{% endif %}
         {% if data[service] == 'Activo' %}{% set status.active = status.active + 1 %}{% endif %}
       {% endfor %}
-      <a class="widget-link" href="#servicios">{{ '%d activos de %d consultados' | format(status.active, status.known) if status.known else 'Servicios: No disponible' }}</a>
+      <a class="widget-link" href="#servicios">{% if not services %}{{ data["Plataforma"] }} · {{ reading("Arquitectura") }}{% else %}{{ '%d activos de %d consultados' | format(status.active, status.known) if status.known else 'Servicios: No disponible' }}{% endif %}</a>
     </article>
     <article class="widget glass">
       <h2>{{ icon('cpu') }} Memoria / CPU</h2>

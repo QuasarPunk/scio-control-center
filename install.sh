@@ -40,7 +40,7 @@ fi
 deps_ready() {
   [[ -x .venv/bin/python ]] &&
     .venv/bin/python -c 'from importlib.metadata import version; from pathlib import Path
-import flask, waitress
+import flask, waitress, psutil
 assert all(version(name) == expected for name, expected in
            (line.split("==", 1) for line in Path("requirements.txt").read_text().splitlines()))' 2>/dev/null &&
     .venv/bin/python -m pip check >/dev/null 2>&1
@@ -68,9 +68,6 @@ if ! deps_ready; then
   deps_ready || { echo "Las dependencias de Scio no quedaron disponibles." >&2; exit 1; }
 fi
 
-if [[ ! -e config/scio.json && ! -L config/scio.json ]]; then
-  (umask 077; set -o noclobber; cat config/scio.example.json > config/scio.json)
-fi
 .venv/bin/python -c 'from app.main import create_app; create_app()'
 
 unit_dir="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"

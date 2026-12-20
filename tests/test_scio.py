@@ -52,7 +52,7 @@ class WebTests(unittest.TestCase):
             response = self.get("/")
         snapshot.assert_called_once_with(detail=True)
         for value in (system.socket.gethostname(), system.platform.machine(),
-                      "CPU", "RAM", "Temperatura", "WayVNC"):
+                      "CPU", "RAM", "Temperatura", "Procesador"):
             self.assertIn(value, response.text)
 
 
@@ -125,7 +125,7 @@ class WebTests(unittest.TestCase):
 class LinuxTests(unittest.TestCase):
     def test_launcher_argv(self):
         shared = Path("/home/ali/compartido")
-        with patch.object(launcher, "unavailable", return_value=None), \
+        with patch.object(launcher.sys, "platform", "linux"), patch.object(launcher, "unavailable", return_value=None), \
              patch.object(launcher.shutil, "which", return_value="/usr/bin/pcmanfm"), \
              patch.object(launcher.subprocess, "Popen") as popen:
             launcher.launch("samba", shared)

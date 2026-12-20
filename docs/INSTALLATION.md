@@ -14,10 +14,10 @@ conserva `config/scio.json` y prepara `scio.service`. La primera instalación
 puede requerir Internet. Después, Scio funciona offline. El instalador tampoco
 instala navegadores ni aplicaciones de escritorio.
 
-Abre **http://127.0.0.1:8080** desde el navegador de la Raspberry. El recurso
-predeterminado es `/home/ali/compartido`. Para cambiarlo, edita
-`shared_directory` en `config/scio.json` con una ruta absoluta, accesible
-para el usuario que ejecuta el servicio, y reinicia la unidad.
+Abre **http://127.0.0.1:8080** desde el navegador de la Raspberry. En instalaciones
+nuevas, configura las carpetas según el [README](../README.md#configuración-opcional).
+Si ya usas `config/scio.json`, conserva allí `shared_directory`. El instalador
+respeta ese archivo y evita generar copias. Reinicia la unidad tras editarlo.
 
 ```bash
 systemctl --user restart scio.service
@@ -71,4 +71,4 @@ systemctl --user restart scio.service
 ```
 
 El acceso inicial mediante VNC usa el navegador de Dorsett. Una pantalla HDMI
-utiliza la misma URL. El acceso web directo por HOME y NOMAD queda para HERMES.
+utiliza la misma URL. HERMES sigue escuchando exclusivamente en localhost.

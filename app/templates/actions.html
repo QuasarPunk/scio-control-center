@@ -5,12 +5,12 @@
 {% endmacro %}
 
 {% macro launch_button(action, label, reason, csrf, return_to="") %}
-<form action="{{ url_for('launch', action=action) }}" method="post" class="launch-form">
+<form action="{{ url_for('launch', action=action, ubicacion=location_id) }}" method="post" class="launch-form">
   <input type="hidden" name="csrf" value="{{ csrf }}">
   {% if return_to %}<input type="hidden" name="return_to" value="{{ return_to }}">{% endif %}
   <button class="launch-card" type="submit"{% if reason %} disabled{% endif %}>
     {{ icon(action) }}
-    <span><strong>{{ label }}</strong><small>{{ reason or 'Abrir en Dorsett' }}</small></span>
+    <span><strong>{{ label }}</strong><small>{{ reason or 'Abrir en este equipo' }}</small></span>
   </button>
 </form>
 {% endmacro %}

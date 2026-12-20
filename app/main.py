@@ -1,4 +1,3 @@
-import json
 import os
 import secrets
 from pathlib import Path
@@ -6,6 +5,8 @@ from pathlib import Path
 from flask import Flask, abort, redirect, render_template, request, send_file, session, url_for
 
 from app.services import files, launcher, system
+from app.services.settings import elevated, load
+from app.services.platform_detection import bounded
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "http://127.0.0.1:8080"
@@ -15,13 +16,16 @@ def create_app(config_path=None):
     app = Flask(__name__)
     app.secret_key = secrets.token_bytes(32)
     app.config.update(SESSION_COOKIE_SAMESITE="Strict", MAX_CONTENT_LENGTH=4096)
-    path = Path(config_path or ROOT / "config/scio.json")
-    if config_path is None and not path.exists():
-        path = ROOT / "config/scio.example.json"
-    directory = json.loads(path.read_text(encoding="utf-8"))["shared_directory"]
-    if not Path(directory).is_absolute() and not (os.name == "nt" and directory == "/home/ali/compartido"):
-        raise ValueError("shared_directory debe ser una ruta absoluta")
-    app.config["SHARED_DIRECTORY"] = Path(directory)
+    settings, roots = load(ROOT, config_path)
+    preferences = settings.get("preferred_apps", {})
+    default = next(iter(roots), None)
+    app.config["SHARED_DIRECTORY"] = roots.get(default)
+
+    def location():
+        name = request.args.get("ubicacion", default)
+        if name is not None and name not in roots:
+            abort(404)
+        return name, roots.get(name)
 
     @app.before_request
     def validate_request():
@@ -57,18 +61,33 @@ def create_app(config_path=None):
     @app.get("/")
     def home():
         path = request.args.get("ruta", "")
-        shared = app.config["SHARED_DIRECTORY"]
-        try:
-            entries = files.listing(shared, path)
-        except (ValueError, OSError):
-            if path:
+        name, shared = location()
+        entries = None
+        if shared:
+            try:
+                files.parts(path)
+            except ValueError:
                 abort(404)
-            entries = None
-        availability = {key: launcher.unavailable(key, shared) for key in launcher.ACTIONS}
-        return render_template("home.html", data=system.snapshot(detail=True),
+            if not path or launcher.accessible(shared):
+                entries = bounded(("listing", shared, path), lambda: files.listing(shared, path), 1)
+        if path and entries is None:
+            abort(404)
+        network_shortcut = name in settings.get("directories", {})
+        availability = launcher.get_available_apps(shared, preferences)
+        options = {"config": settings} if "dorsett" in settings else {}
+        data = system.snapshot(detail=True, **options)
+        actions = launcher.ACTIONS.copy()
+        if data["Plataforma"] == "Windows":
+            actions["terminal"] = ("PowerShell", ())
+        actions["samba"] = ("Recursos de red" if network_shortcut or not name else name, ())
+        network_reason = launcher.unavailable("samba", None, preferences) if network_shortcut else availability["samba"]
+        return render_template("home.html", data=data, alias=settings.get("alias"),
+                               network_reason=network_reason, panel=settings.get("panel", {}), roots=roots, selected=name,
+                               location_id=name if name != default else None,
+                               shares=settings.get("shares", {}),
                                entries=entries, path=path, parent=path.rpartition("/")[0],
-                               actions=launcher.ACTIONS, availability=availability, links=launcher.LINKS,
-                               services=system.UNITS)
+                               actions=actions, availability=availability, links=launcher.LINKS,
+                               services=system.UNITS if data["Plataforma"] in ("Linux", "Dorsett") else ())
 
     @app.get("/salud")
     def health():
@@ -92,18 +111,25 @@ def create_app(config_path=None):
             abort(404)
         if "path" in request.form:
             abort(400)
+        name, shared = location()
+        if action == "samba" and name in settings.get("directories", {}) and request.form.get("return_to") != "files":
+            shared = None
+        args = (preferences,) if preferences else ()
         session["launch_message"] = (
-            launcher.launch(action, app.config["SHARED_DIRECTORY"]) or "Se solicitó la apertura en Dorsett."
+            launcher.launch(action, shared, *args) or "Se solicitó la apertura en este equipo."
         )
         section = "archivos" if action == "samba" and request.form.get("return_to") == "files" else "acciones"
         session["launch_section"] = section
-        return redirect(url_for("home", _anchor=section), code=303)
+        return redirect(url_for("home", ubicacion=name if name != default else None, _anchor=section), code=303)
 
     @app.get("/descarga")
     def download():
         path = request.args.get("ruta", "")
+        _, shared = location()
+        if not shared or not launcher.accessible(shared):
+            abort(404)
         try:
-            with files.opened(app.config["SHARED_DIRECTORY"], path, directory=False) as stream:
+            with files.opened(shared, path, directory=False) as stream:
                 attachment = os.fdopen(os.dup(stream.fileno()), "rb")
         except (ValueError, OSError):
             abort(404)
@@ -120,8 +146,8 @@ def create_app(config_path=None):
 
 
 def main():
-    if hasattr(os, "geteuid") and os.geteuid() == 0:
-        raise SystemExit("Ejecuta Scio con tu usuario gráfico, sin root.")
+    if elevated():
+        raise SystemExit("Ejecuta Scio con tu usuario gráfico, sin privilegios de administrador o root.")
     from waitress import serve
     serve(create_app(), host="127.0.0.1", port=8080, clear_untrusted_proxy_headers=True)
 

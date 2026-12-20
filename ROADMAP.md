@@ -3,7 +3,7 @@
 | Versión | Objetivo |
 | --- | --- |
 | v0.1.0 GENESIS | Dashboard, lanzador, archivos y sistema |
-| v0.2.0 HERMES | Acceso web LAN autenticado, transferencias y controles operativos seguros |
+| v0.2.0 HERMES (Unreleased) | Universal Control Center para Windows, Linux y Dorsett |
 | v0.3.0 LOGOS | Integración conversacional con Ollama |
 | v0.4.0 PRAXIS | Herramientas y operaciones mediante lenguaje natural |
 | v0.5.0 ECHO | Interacción por voz |

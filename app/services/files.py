@@ -5,6 +5,10 @@ from datetime import datetime
 from pathlib import Path
 
 
+def reparse(path):
+    return bool(getattr(path.lstat(), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
 def parts(path):
     pieces = path.split("/") if path else []
     if any(not part or part in (".", "..") or any(c in part for c in "\\:\x00") for part in pieces):
@@ -19,10 +23,15 @@ def opened(root, path, directory):
     if not pieces and not directory:
         raise ValueError("Se requiere un archivo")
     if os.name == "nt":
+        if reparse(root):
+            raise ValueError("Raíz inválida")
         current = root.resolve(strict=True)
         for piece in pieces:
+            reserved = os.path.isreserved(piece) if hasattr(os.path, "isreserved") else Path(piece).is_reserved()
+            if piece.endswith((" ", ".")) or reserved:
+                raise ValueError("Ruta inválida")
             current = current / piece
-            if current.is_symlink() or current.is_junction() or current.resolve(strict=True) != current:
+            if reparse(current) or current.resolve(strict=True) != current:
                 raise ValueError("Ruta inválida")
         if directory:
             yield current
@@ -57,7 +66,7 @@ def listing(root, path):
         for entry in entries:
             try:
                 parts(entry.name)
-                if os.name == "nt" and Path(entry.path).is_junction():
+                if os.name == "nt" and reparse(Path(entry.path)):
                     continue
                 info = entry.stat(follow_symlinks=False)
             except (OSError, ValueError):

@@ -1,23 +1,17 @@
 # Scio Control Center
 
-SCIO es la interfaz local del ecosistema QuasarPunk. Dorsett, una CyberDeck
-basada en Raspberry Pi 5, es su primera plataforma física.
+**v0.2.0 HERMES — Universal Control Center (Unreleased)**
 
-**v0.1.4 — Desktop Launcher (Unreleased)** permite abrir el tablero en una
-ventana de escritorio. La cabecera QuasarPunk y el reloj ocupan extremos
-opuestos, cuatro widgets se apilan a la izquierda y ocho accesos con iconos
-grandes se alinean en la zona inferior. El fondo botánico y los paneles
-translúcidos se sirven localmente.
+Scio reúne indicadores y accesos locales en Windows, Linux y Raspberry Pi
+con Dorsett. El panel QuasarPunk mantiene sus cuatro widgets, ocho accesos
+y recursos gráficos offline. Funciona en **http://127.0.0.1:8080** con
+Waitress bajo el usuario de escritorio, sin administrador ni root.
 
-Los indicadores muestran lecturas reales y señalan cuándo falta un dato.
-Samba, el diagnóstico de solo lectura y el espacio del futuro asistente
-comparten la misma página. La arquitectura Flask y Waitress y el modelo
-de seguridad se conservan.
-
-La aplicación funciona offline. GitHub, WhatsApp Web y ChatGPT son enlaces
-externos que requieren Internet. Scio escucha en **http://127.0.0.1:8080**.
-Abre esa URL desde el navegador de la Raspberry, usando la pantalla HDMI o la
-sesión VNC actual.
+«Actualizar indicadores» obtiene CPU, RAM, tiempo de actividad, temperatura
+si hay sensor compatible, interfaces y almacenamiento. Una IPv4 activa
+indica red local. Internet solo se indica si Windows aporta evidencia.
+Scio no hace consultas externas para probar la conexión. GitHub, WhatsApp
+Web y ChatGPT requieren Internet y se abren por iniciativa del usuario.
 
 ## Abrir Scio como aplicación
 
@@ -41,12 +35,49 @@ navegador** con el instalador habitual.
 
 ### Configuración opcional
 
-Con servidor propio, el ejecutable usa el ejemplo incluido. Para personalizar
-`shared_directory`, copia [el ejemplo](config/scio.example.json) como
-`scio.json` en el directorio del usuario y especifica una ruta absoluta.
+Copia [el ejemplo](config/scio.example.json) como `scio.json` si necesitas
+personalizar el panel. Reinicia el servidor después de editarlo.
 
-- En Windows se utiliza `%LOCALAPPDATA%\Scio\`.
-- En Linux se utiliza `$XDG_CONFIG_HOME/scio/` o `~/.config/scio/`.
+- Windows usa `%LOCALAPPDATA%\Scio\`.
+- Linux usa `$XDG_CONFIG_HOME/scio/` o `~/.config/scio/`.
+- El servidor iniciado con `python -m app.main` o systemd conserva la
+  prioridad del antiguo `config/scio.json` si existe. El lanzador prioriza
+  su archivo de usuario. No se fusionan ni sobrescriben configuraciones.
+
+Ejemplo para Windows, con nombres y servidores de muestra
+
+```json
+{
+  "alias": "Estación",
+  "directories": {
+    "Documentos": "~/Documents",
+    "Descargas": "~/Downloads",
+    "Escritorio": "~/Desktop",
+    "Trabajo": "D:/Trabajo"
+  },
+  "shares": {
+    "Dorsett HOME": "//servidor-home/datos",
+    "Dorsett NOMAD": "//servidor-nomad/datos"
+  },
+  "preferred_apps": {"terminal": "powershell"},
+  "panel": {"Interfaces": true, "Unidades": true}
+}
+```
+
+Adapta las rutas a carpetas existentes. Cada entrada autoriza **lectura y
+descarga web** de su árbol. Sin configuración el explorador web queda vacío.
+Se admite la clave anterior `shared_directory`. Usa rutas absolutas o `~/`,
+UNC o subcarpetas de unidades asignadas en Windows y recursos ya montados
+en Linux. Las credenciales se gestionan en el sistema operativo. Detectar
+un recurso no lo autoriza. El botón del área Archivos abre la ubicación
+seleccionada. El acceso rápido abre la red o el recurso compartido seleccionado.
+
+En Windows se prefiere Windows Terminal si existe. El valor `powershell` abre
+PowerShell directamente. En Linux puedes preferir, por ejemplo,
+`{"terminal":"konsole","files":"thunar","browser":"firefox"}` dentro de
+`preferred_apps`. Solo se eligen programas del catálogo. En Raspberry Pi,
+`dorsett-network` activa la integración y `"dorsett": true` o `false` permite
+indicarla explícitamente. En `panel`, usa `false` para ocultar un detalle.
 
 El mismo directorio contiene `window.json` y `desktop.lock`. El bloqueo
 se libera automáticamente aunque el archivo permanezca. Un servidor

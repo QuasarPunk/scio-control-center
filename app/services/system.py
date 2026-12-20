@@ -6,10 +6,13 @@ import shutil
 import socket
 import subprocess
 import sys
-import threading
 import time
 from datetime import datetime, timedelta
-from pathlib import Path
+
+import psutil
+
+from app.services import platform_detection as host
+
 
 UNITS = {
     "NetworkManager": ("NetworkManager.service",),
@@ -17,15 +20,6 @@ UNITS = {
     "Samba": ("smbd.service", "samba.service"),
     "WayVNC": ("wayvnc.service",),
 }
-_cpu_lock = threading.Lock()
-_previous_cpu = None
-
-
-def read(path):
-    try:
-        return Path(path).read_text(encoding="utf-8").strip("\0\n ")
-    except (OSError, UnicodeError):
-        return None
 
 
 def query(*args):
@@ -73,11 +67,6 @@ def ipv4(device):
         args.extend(("dev", device))
     result = query(*args, "scope", "global") if sys.platform.startswith("linux") else None
     values = re.findall(r"\binet (\d+\.\d+\.\d+\.\d+)/", result or "")
-    if not values and not sys.platform.startswith("linux"):
-        try:
-            values = socket.gethostbyname_ex(socket.gethostname())[2]
-        except OSError:
-            return None
     addresses = [str(address) for value in values
                  if not (address := ipaddress.IPv4Address(value)).is_loopback and not address.is_unspecified]
     return ", ".join(dict.fromkeys(addresses)) or None
@@ -104,64 +93,64 @@ def services():
     return results
 
 
-def cpu_usage():
-    global _previous_cpu
-    with _cpu_lock:
-        text = read("/proc/stat")
-        if not text:
-            return None
-        fields = [int(field) for field in text.splitlines()[0].split()[1:9]]
-        total, idle = sum(fields), sum(fields[3:5])
-        previous = _previous_cpu
-        _previous_cpu = total, idle
-        if previous and total > previous[0]:
-            return f"{100 * (1 - (idle - previous[1]) / (total - previous[0])):.1f} %"
-
-
 def format_space(used, total):
     gib = 1024 ** 3
     return f"{used / gib:.2f} de {total / gib:.2f} GiB en uso"
 
 
-def ram_usage():
-    info = dict(re.findall(r"^(MemTotal|MemAvailable):\s+(\d+)", read("/proc/meminfo") or "", re.MULTILINE))
-    if len(info) == 2:
-        total, available = int(info["MemTotal"]), int(info["MemAvailable"])
-        return format_space((total - available) * 1024, total * 1024)
-
-
-def snapshot(detail=False):
-    linux = sys.platform.startswith("linux")
-    mode, device = network() if linux else (None, None)
+def measure(operation):
     try:
-        os_name = platform.freedesktop_os_release().get("PRETTY_NAME") if linux else None
-    except OSError:
-        os_name = None
-    data = {
+        return operation()
+    except (OSError, ValueError, psutil.Error, NotImplementedError):
+        return None
+
+
+def temperature():
+    if hasattr(psutil, "sensors_temperatures"):
+        for name, readings in psutil.sensors_temperatures().items():
+            if name in ("coretemp", "k10temp", "cpu_thermal", "cpu-thermal", "zenpower"):
+                return next((f"{r.current:.1f} °C" for r in readings if r.current is not None), None)
+    raw = host.read("/sys/class/thermal/thermal_zone0/temp") if sys.platform.startswith("linux") else None
+    return f"{int(raw) / 1000:.1f} °C" if raw else None
+
+
+def get_system_info(config=None):
+    kind = host.detect(config or {})
+    model, processor = host.hardware()
+    linux = sys.platform.startswith("linux")
+    release = measure(lambda: platform.freedesktop_os_release().get("PRETTY_NAME")) if linux else None
+    native = host.inventory()
+    interfaces, local, internet, addresses = host.get_network_status(native, query)
+    if kind == "Dorsett":
+        mode, device = network()
+        local = dorsett_mode() or mode
+        addresses = ipv4(device) or addresses
+    memory = measure(psutil.virtual_memory)
+    cpu = measure(lambda: psutil.cpu_percent(interval=0.12))
+    storage = host.get_storage_info()
+    disks = {path: format_space(u.used, u.total) + f" · {u.free / 2**30:.2f} GiB libres"
+             for path, (u, remote) in storage.items()}
+    primary = os.path.splitdrive(os.path.expanduser("~"))[0] + os.sep
+    return {
         "Fecha y hora": datetime.now().astimezone().strftime("%d/%m/%Y %H:%M:%S %Z"),
-        "Hostname": socket.gethostname(),
-        "Sistema operativo": os_name or platform.system() + " " + platform.release(),
-        "IPv4": ipv4(device),
-        "Conectividad": (dorsett_mode() if linux else None) or mode,
+        "Hostname": measure(socket.gethostname),
+        "Plataforma": kind,
+        "Sistema operativo": release or f"{platform.system()} {platform.release()} ({platform.version()})",
+        "IPv4": addresses, "Conectividad": local, "Internet IPv4": internet,
+        "Interfaces": interfaces, "Unidades": disks,
+        **host.get_shared_resources(storage, native, query),
         **services(),
+        "Modelo": model, "Procesador": processor, "Arquitectura": platform.machine() or None,
+        "Núcleos físicos": measure(lambda: psutil.cpu_count(logical=False)),
+        "Procesadores lógicos": measure(psutil.cpu_count),
+        "Tiempo de actividad": measure(lambda: str(timedelta(seconds=int(time.time() - psutil.boot_time())))),
+        "RAM": format_space(memory.used, memory.total) if memory else None,
+        "RAM disponible": f"{memory.available / 2**30:.2f} GiB · {memory.percent} % en uso" if memory else None,
+        "CPU": f"{cpu:.1f} %" if cpu is not None else None,
+        "Temperatura": measure(temperature),
+        "Disco del usuario": disks.get(primary),
     }
-    cpu = cpu_usage() if linux else None
-    if detail:
-        uptime = read("/proc/uptime") if linux else None
-        temperature = read("/sys/class/thermal/thermal_zone0/temp") if linux else None
-        try:
-            disk = shutil.disk_usage(Path.home())
-        except OSError:
-            disk = None
-        data.update({
-            "Modelo": (read("/proc/device-tree/model") or read("/sys/devices/virtual/dmi/id/product_name")) if linux else None,
-            "Arquitectura": platform.machine() or None,
-            "Tiempo de actividad": str(timedelta(seconds=int(float(uptime.split()[0])))) if uptime else None,
-            "RAM": ram_usage() if linux else None,
-            "CPU": cpu,
-            "Temperatura": f"{int(temperature) / 1000:.1f} °C" if temperature and temperature.lstrip("-").isdigit() else None,
-            "Disco del usuario": format_space(disk.used, disk.total) if disk else None,
-        })
-    return data
 
 
+def snapshot(detail=False, config=None):
+    return get_system_info(config)

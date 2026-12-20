@@ -1,5 +1,15 @@
 # Cambios
 
+## v0.2.0 HERMES — Universal Control Center (Unreleased)
+
+- Detección de Windows, Linux y Dorsett, métricas de psutil y red local
+  independiente del acceso a Internet.
+- Lanzadores nativos según disponibilidad y lectura de varias ubicaciones
+  autorizadas. Inventario SMB de solo lectura y configuración por usuario.
+- Se conserva la presentación QuasarPunk y el ciclo del escritorio.
+  Windows x86-64 es la plataforma de prueba. Linux y ARM64 siguen pendientes.
+
+
 ## v0.1.4 — Desktop Launcher (Unreleased)
 
 - Se completó el prototipo recuperado de pywebview y Waitress con ventana
@@ -34,7 +44,7 @@
   de GENESIS en Raspberry Pi y VNC.
 - Se conservan el backend, las protecciones y el funcionamiento offline.
 
-## v0.1.0 GENESIS
+## v0.1.0 GENESIS (Unreleased)
 
 - Dashboard y diagnóstico local de solo lectura.
 - Lanzador con comandos locales predefinidos y enlaces externos.

@@ -12,17 +12,11 @@ from urllib.parse import urlsplit
 
 from waitress import create_server, wasyncore
 
+from app.services.settings import elevated, settings_directory
 from app.main import ROOT, ORIGIN, create_app
 
 TITLE = "Scio — QuasarPunk Control Center"
 ADDRESS = urlsplit(ORIGIN)
-
-
-def settings_directory():
-    if os.name == "nt":
-        return Path(os.environ["LOCALAPPDATA"]) / "Scio"
-    base = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
-    return (base if base.is_absolute() else Path.home() / ".config") / "scio"
 
 
 @contextmanager
@@ -147,8 +141,8 @@ def show_window(directory):
 
 
 def main():
-    if hasattr(os, "geteuid") and os.geteuid() == 0:
-        raise RuntimeError("Ejecuta Scio con tu usuario gráfico, sin root.")
+    if elevated():
+        raise RuntimeError("Ejecuta Scio con tu usuario gráfico, sin privilegios de administrador o root.")
     if sys.platform.startswith("linux") and getattr(sys, "frozen", False):
         # Los programas del sistema deben cargar sus bibliotecas originales.
         if "LD_LIBRARY_PATH_ORIG" in os.environ:
